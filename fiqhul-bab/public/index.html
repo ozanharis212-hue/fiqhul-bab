@@ -2,12 +2,222 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FIQHUL BAB — MA Darul Hikmah Kota Bima</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FIQHUL BAB — MA Pondok Pesantren Darul Hikmah Kota Bima</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            emerald: {
+              850: '#064E3B',
+              900: '#064E3B',
+              750: '#047857'
+            },
+            gold: '#D97706',
+            canvas: '#FDFBF7'
+          },
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            arabic: ['Amiri', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background: #FDFBF7; color: #0F172A; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .bezel-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(6, 78, 59, 0.14);
+      box-shadow: 0 1px 0 rgba(217, 119, 6, 0.15) inset, 0 8px 24px -12px rgba(6, 78, 59, 0.12);
+    }
+    .glass-nav {
+      background: rgba(253, 251, 247, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(6, 78, 59, 0.1);
+    }
+    .arabic-text { font-family: 'Amiri', serif; direction: rtl; line-height: 2; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+  </style>
 </head>
-<body style="font-family: sans-serif; background:#FDFBF7; color:#064E3B; padding:2rem;">
-  <h1>FIQHUL BAB V2 (Vercel + Supabase)</h1>
-  <p>Backend API siap di <code>/api/auth</code>, <code>/api/episodes</code>, <code>/api/teacher</code>, dan <code>/api/student</code>.</p>
-  <p>Tahap selanjutnya: bangun antarmuka penuh Portal Santri & Panel Guru di folder <code>public/</code>.</p>
+<body class="min-h-screen antialiased">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[999] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- MODAL ROOT -->
+  <div id="modal-root" class="fixed inset-0 z-[900] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4"></div>
+
+  <!-- GLOBAL LOADER -->
+  <div id="global-loader" class="fixed inset-0 z-[950] hidden items-center justify-center bg-canvas/85 backdrop-blur-sm">
+    <div class="bezel-card rounded-2xl px-6 py-5 flex items-center gap-3">
+      <div class="w-5 h-5 border-2 border-emerald-900 border-t-transparent rounded-full animate-spin"></div>
+      <span id="global-loader-text" class="text-sm font-medium text-emerald-900">Memuat data...</span>
+    </div>
+  </div>
+
+  <!-- APP ROOT -->
+  <div id="app">
+    <!-- LAYAR LOGIN TUNGGAL -->
+    <div id="view-login" class="min-h-screen flex flex-col items-center justify-center p-4">
+      <div class="w-full max-w-md bezel-card rounded-3xl p-7 sm:p-9 fade-in">
+        <div class="flex flex-col items-center text-center mb-7">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-900 text-amber-400 flex items-center justify-center shadow-lg mb-4">
+            <i data-lucide="book-open-check" class="w-7 h-7"></i>
+          </div>
+          <span class="text-[11px] font-bold tracking-[0.22em] uppercase text-amber-700 mb-1">Kelas X Madrasah Aliyah</span>
+          <h1 class="font-display text-3xl font-bold text-emerald-900">FIQHUL BAB</h1>
+          <p class="text-xs text-slate-500 mt-1">MA Pondok Pesantren Darul Hikmah Kota Bima</p>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label for="login-username" class="block text-xs font-semibold text-emerald-900 mb-1.5">Username atau Email</label>
+            <input
+              id="login-username"
+              type="text"
+              autocomplete="username"
+              required
+              placeholder="Contoh: admin atau NISN santri"
+              class="w-full rounded-xl border border-emerald-900/20 bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-900/30"
+            />
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-semibold text-emerald-900 mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <input
+                id="login-password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="Masukkan kata sandi"
+                class="w-full rounded-xl border border-emerald-900/20 bg-white px-4 py-3 pr-11 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-900/30"
+              />
+              <button
+                type="button"
+                id="toggle-password-btn"
+                aria-label="Tampilkan kata sandi"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-900"
+              >
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error" class="hidden rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs text-red-700 font-medium"></div>
+
+          <button
+            type="submit"
+            id="login-submit-btn"
+            class="w-full rounded-xl bg-emerald-900 hover:bg-emerald-800 text-amber-50 font-semibold py-3 text-sm transition shadow-md flex items-center justify-center gap-2"
+          >
+            <span>Masuk ke Portal</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-emerald-900/10 text-center">
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Akun santri diterbitkan langsung oleh Ustadz/Ustadzah pengampu mata pelajaran.<br/>
+            Jika lupa kata sandi, silakan hubungi guru Fiqih Anda.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTAL SANTRI -->
+    <div id="view-student" class="hidden min-h-screen flex flex-col"></div>
+
+    <!-- PANEL GURU -->
+    <div id="view-teacher" class="hidden min-h-screen flex flex-col"></div>
+  </div>
+
+  <script src="/js/shared.js"></script>
+  <script src="/js/student.js"></script>
+  <script src="/js/teacher.js"></script>
+  <script>
+    // Inisialisasi aplikasi saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.lucide) lucide.createIcons();
+
+      // Tombol intip kata sandi
+      const toggleBtn = document.getElementById('toggle-password-btn');
+      const passInput = document.getElementById('login-password');
+      toggleBtn?.addEventListener('click', () => {
+        const isPass = passInput.type === 'password';
+        passInput.type = isPass ? 'text' : 'password';
+        toggleBtn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        lucide.createIcons();
+      });
+
+      // Submit login
+      document.getElementById('login-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('login-error');
+        const btn = document.getElementById('login-submit-btn');
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.innerHTML = '<span>Memverifikasi...</span>';
+
+        try {
+          const username = document.getElementById('login-username').value.trim().toLowerCase();
+          const password = document.getElementById('login-password').value.trim();
+          const res = await apiFetch('/api/auth?action=login', {
+            method: 'POST',
+            body: { username, password }
+          });
+
+          setToken(res.token);
+          window.CURRENT_USER = res.user;
+          toast(`Selamat datang, ${res.user.full_name}`, 'success');
+          routeByRole(res.user);
+        } catch (err) {
+          errEl.textContent = err.message || 'Gagal masuk. Periksa kembali akun Anda.';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<span>Masuk ke Portal</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      // Cek sesi tersimpan
+      const existingToken = getToken();
+      if (existingToken) {
+        try {
+          showLoader('Memeriksa sesi...');
+          const res = await apiFetch('/api/auth?action=me');
+          window.CURRENT_USER = res.user;
+          routeByRole(res.user);
+        } catch (_) {
+          clearToken();
+          showView('login');
+        } finally {
+          hideLoader();
+        }
+      } else {
+        showView('login');
+      }
+    });
+
+    function routeByRole(user) {
+      if (user.role === 'Admin') {
+        showView('teacher');
+        window.TeacherApp.init(user);
+      } else {
+        showView('student');
+        window.StudentApp.init(user);
+      }
+    }
+  </script>
 </body>
 </html>
