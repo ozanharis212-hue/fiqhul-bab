@@ -1,0 +1,11 @@
+{
+  "name": "fiqhul-bab",
+  "version": "2.0.0",
+  "private": true,
+  "description": "FIQHUL BAB - Aplikasi Pembelajaran Fiqih Interaktif Kelas X MA Darul Hikmah Kota Bima",
+  "type": "module",
+  "dependencies": {
+    "@google/genai": "^0.14.0",
+    "@supabase/supabase-js": "^2.49.1"
+  }
+}
