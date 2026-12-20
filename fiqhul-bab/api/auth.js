@@ -41,10 +41,16 @@ export default async function handler(req, res) {
       const inputHash = sha256(rawPassword);
       const isMatch = user && user.password_hash.toLowerCase() === inputHash;
 
-      if (error || !isMatch) {
-        await recordLoginResult(identifier, false);
-        return sendJson(res, 401, { ok: false, error: 'Username atau kata sandi salah.' });
-      }
+     if (error) {
+  return sendJson(res, 500, { ok: false, error: 'DB Error: ' + error.message });
+}
+if (!user) {
+  return sendJson(res, 401, { ok: false, error: 'User tidak ditemukan di DB (cek API Key / RLS).' });
+}
+if (!isMatch) {
+  await recordLoginResult(identifier, false);
+  return sendJson(res, 401, { ok: false, error: 'Hash sandi tidak cocok.' });
+}
 
       await recordLoginResult(identifier, true);
 
